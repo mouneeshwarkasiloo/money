@@ -1,5 +1,38 @@
-// Gets the latest page when online, uses the saved copy when offline
-self.addEventListener('fetch',e=>{
- if(e.request.method!=='GET')return;
- e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open('money').then(k=>k.put(e.request,c));return r}).catch(()=>caches.match(e.request)));
+const CACHE = 'my-money-shell-v2';
+const SHELL = ['./', './index.html'];
+
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)));
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil(
+    caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key))))
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+
+  // Do not cache Firebase requests or SDK modules: they must stay fresh and online.
+  if (url.hostname.includes('googleapis.com') || url.hostname.includes('gstatic.com') ||
+      url.hostname.includes('firebaseio.com') || url.hostname.includes('firestore.googleapis.com')) {
+    return;
+  }
+
+  if (url.origin === self.location.origin) {
+    event.respondWith(
+      fetch(request).then(response => {
+        if (response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE).then(cache => cache.put(request, copy));
+        }
+        return response;
+      }).catch(() => caches.match(request).then(cached => cached || caches.match('./index.html')))
+    );
+  }
 });
