@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -7,269 +8,1315 @@
 <meta name="apple-mobile-web-app-title" content="My Money">
 <meta name="theme-color" content="#1d6b5a">
 <title>My Money</title>
+
 <style>
-:root{--bg:#eef3f1;--card:#fff;--ink:#12302b;--mute:#566d68;--line:#cfdcd8;--in:#137a4b;--out:#b3362c;--accent:#1d6b5a;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1d1a;--card:#182a26;--ink:#e6f0ed;--mute:#9db5af;--line:#2e4640;--in:#58d39a;--out:#ff8b7f;color-scheme:dark}}
+:root{
+--bg:#eef3f1;--card:#fff;--ink:#12302b;
+--mute:#566d68;--line:#cfdcd8;
+--in:#137a4b;--out:#b3362c;--accent:#1d6b5a;
+color-scheme:light
+}
+
+@media(prefers-color-scheme:dark){
+:root{
+--bg:#0f1d1a;--card:#182a26;--ink:#e6f0ed;
+--mute:#9db5af;--line:#2e4640;
+--in:#58d39a;--out:#ff8b7f;
+color-scheme:dark
+}
+}
+
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif;padding:calc(16px + env(safe-area-inset-top)) 16px calc(90px + env(safe-area-inset-bottom))}
+
+body{
+margin:0;background:var(--bg);color:var(--ink);
+font:16px system-ui,sans-serif;
+padding:calc(16px + env(safe-area-inset-top))
+16px calc(90px + env(safe-area-inset-bottom))
+}
+
 main{max-width:560px;margin:auto}
 h1{font-size:1.5rem;margin:8px 0}
 h3{margin:22px 0 10px}
 #bal{font-size:2.6rem;font-weight:700;margin:4px 0}
-input[type=month],input[type=date]{-webkit-appearance:none;appearance:none;display:block;max-width:100%;min-height:46px}
-input::-webkit-date-and-time-value{text-align:left;margin:0}
-.row{display:flex;gap:8px;justify-content:space-between;align-items:center}
-input,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:11px;width:100%;min-width:0}
+
+input[type=month],input[type=date]{
+-webkit-appearance:none;appearance:none;
+display:block;max-width:100%;min-height:46px
+}
+
+input::-webkit-date-and-time-value{
+text-align:left;margin:0
+}
+
+.row{
+display:flex;gap:8px;
+justify-content:space-between;align-items:center
+}
+
+input,select,button{
+font:inherit;color:var(--ink);
+background:var(--card);
+border:1px solid var(--line);
+border-radius:8px;padding:11px;
+width:100%;min-width:0
+}
+
 form{display:grid;gap:8px;margin:18px 0}
 button{cursor:pointer}
-.main{background:var(--accent);color:#fff;font-weight:600;border-color:var(--accent)}
+
+.main{
+background:var(--accent);color:#fff;
+font-weight:600;border-color:var(--accent)
+}
+
+.google-btn{
+display:flex;align-items:center;
+justify-content:center;gap:12px;
+background:var(--card);color:var(--ink);
+border:1px solid var(--line);
+font-weight:600;
+padding:13px;
+width:100%;
+border-radius:8px
+}
+
+.google-btn img{width:20px;height:20px}
+
+.google-btn:hover{border-color:var(--accent)}
+
+.divider{
+display:flex;align-items:center;gap:12px;
+color:var(--mute);font-size:13px;margin:16px 0
+}
+
+.divider:before,.divider:after{
+content:"";height:1px;background:var(--line);flex:1
+}
+
 ul{list-style:none;padding:0}
-li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+
+li{
+display:flex;gap:10px;align-items:center;
+padding:10px 0;border-bottom:1px solid var(--line)
+}
+
 li span{flex:1;min-width:0;overflow-wrap:anywhere}
 small{display:block;color:var(--mute)}
 li button{width:auto;padding:6px 10px}
-.in{color:var(--in)}.out{color:var(--out)}
-.track{height:8px;background:var(--line);border-radius:4px;margin:4px 0 12px}.track i{display:block;height:100%;border-radius:4px}
-#trend{display:flex;gap:8px;align-items:flex-end;text-align:center;font-size:12px}#trend>div{flex:1;min-width:0}
-.pair{display:flex;gap:3px;height:110px;align-items:flex-end;justify-content:center}.pair i{width:12px}
+
+.in{color:var(--in)}
+.out{color:var(--out)}
+
+.track{
+height:8px;background:var(--line);
+border-radius:4px;margin:4px 0 12px
+}
+
+.track i{display:block;height:100%;border-radius:4px}
+
+#trend{
+display:flex;gap:8px;align-items:flex-end;
+text-align:center;font-size:12px
+}
+
+#trend>div{flex:1;min-width:0}
+
+.pair{
+display:flex;gap:3px;height:110px;
+align-items:flex-end;justify-content:center
+}
+
+.pair i{width:12px}
+
 label{display:block;margin:8px 0}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:8px;padding:8px 16px calc(8px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
-nav a{flex:1;text-align:center;padding:10px;color:var(--mute);text-decoration:none;border-radius:8px}
+
+nav{
+position:fixed;bottom:0;left:0;right:0;
+display:flex;gap:8px;padding:8px 16px
+calc(8px + env(safe-area-inset-bottom));
+background:var(--bg);border-top:1px solid var(--line)
+}
+
+nav a{
+flex:1;text-align:center;padding:10px;
+color:var(--mute);text-decoration:none;border-radius:8px
+}
+
 nav a.on{background:var(--accent);color:#fff}
-#pie{width:180px;height:180px;border-radius:50%;margin:12px auto}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
-.track{height:8px;background:var(--line);border-radius:4px;margin:4px 0 12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+
+#pie{
+width:180px;height:180px;
+border-radius:50%;margin:12px auto
+}
+
+.dot{
+display:inline-block;width:10px;height:10px;
+border-radius:50%;margin-right:6px
+}
+
+.card{
+background:var(--card);border:1px solid var(--line);
+border-radius:12px;padding:14px;margin:12px 0
+}
+
 .muted{color:var(--mute);font-size:.9rem}
 .status{font-size:.88rem;color:var(--mute);margin:8px 0}
-.actions{display:flex;gap:8px}.actions>*{flex:1}
+.actions{display:flex;gap:8px}
+.actions>*{flex:1}
 [hidden]{display:none!important}
 </style>
 </head>
+
 <body>
 <main>
-  <div class="row"><h1>My Money</h1><button id="logout" style="width:auto" hidden>Sign out</button></div>
-  <section id="auth" class="card">
-    <h3 style="margin-top:0">Your account</h3>
-    <p class="muted">Sign in to sync your personal finance data across your devices, or create an account.</p>
-    <form id="authForm">
-      <input id="email" type="email" autocomplete="username" placeholder="Email address" required>
-      <input id="password" type="password" autocomplete="current-password" placeholder="Password (at least 6 characters)" minlength="6" required>
-      <div class="actions"><button class="main" type="submit" id="signIn">Sign in</button><button type="button" id="signUp">Create account</button></div>
-    </form>
-    <p id="authMessage" class="status" role="status">Your data is private to your account.</p>
-  </section>
 
-  <section id="app" hidden>
-    <p id="syncStatus" class="status">Connecting…</p>
-    <label>Month <input type="month" id="month"></label>
-    <p id="bal"></p>
-    <div class="row"><span class="in" id="inc"></span><span class="out" id="exp"></span></div>
+<div class="row">
+<h1>My Money</h1>
+<button id="logout" style="width:auto" hidden>Sign out</button>
+</div>
 
-    <section data-p="home">
-      <form id="f">
-        <select id="type"><option value="out">Expense</option><option value="in">Income</option></select>
-        <input id="amt" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="Amount (₹)" required>
-        <select id="cat"></select>
-        <input id="note" placeholder="Note (optional)" maxlength="120">
-        <input id="date" type="date" required>
-        <button class="main">Add entry</button>
-      </form>
-      <h3>Entries</h3><ul id="list"></ul>
-    </section>
+<section id="auth" class="card">
 
-    <section data-p="summary" hidden><h3>Spending by category</h3><div id="pie"></div><div id="cats"></div><h3>Last 6 months</h3><p><span class="in">■ Income</span> <span class="out">■ Spent</span></p><div id="trend"></div></section>
+<h3 style="margin-top:0">Your account</h3>
 
-    <section data-p="settings" hidden>
-      <h3>Customise</h3>
-      <label>App colour <input type="color" id="accent"></label>
-      <label>Expense categories (separate with commas)<input id="cout"></label>
-      <label>Income categories<input id="cin"></label>
-      <h3>Monthly budgets (₹)</h3><div id="budgets"></div>
-      <button class="main" id="apply" type="button">Save settings</button>
-      <h3>Backup</h3>
-      <p class="muted">Download a copy regularly. Restore replaces the transactions in your current account.</p>
-      <div class="row"><button id="save" type="button">Save backup</button><button id="load" type="button">Restore backup</button></div>
-      <input type="file" id="file" accept=".json,application/json" hidden>
-    </section>
-  </section>
+<p class="muted">
+Sign in to sync your personal finance data across your devices,
+or create an account.
+</p>
+
+<!-- GOOGLE SIGN IN -->
+
+<button type="button" id="googleSignIn" class="google-btn">
+<img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
+Continue with Google
+</button>
+
+<div class="divider">OR</div>
+
+<!-- EMAIL PASSWORD AUTHENTICATION -->
+
+<form id="authForm">
+
+<input id="email" type="email"
+autocomplete="username"
+placeholder="Email address" required>
+
+<input id="password" type="password"
+autocomplete="current-password"
+placeholder="Password (at least 6 characters)"
+minlength="6" required>
+
+<div class="actions">
+<button class="main" type="submit" id="signIn">Sign in</button>
+<button type="button" id="signUp">Create account</button>
+</div>
+
+</form>
+
+<p id="authMessage" class="status" role="status">
+Your data is private to your account.
+</p>
+
+</section>
+
+
+<!-- MAIN APPLICATION -->
+
+<section id="app" hidden>
+
+<p id="syncStatus" class="status">Connecting…</p>
+
+<label>
+Month
+<input type="month" id="month">
+</label>
+
+<p id="bal"></p>
+
+<div class="row">
+<span class="in" id="inc"></span>
+<span class="out" id="exp"></span>
+</div>
+
+
+<!-- HOME -->
+
+<section data-p="home">
+
+<form id="f">
+
+<select id="type">
+<option value="out">Expense</option>
+<option value="in">Income</option>
+</select>
+
+<input id="amt" type="number"
+inputmode="decimal" min="0.01"
+step="0.01" placeholder="Amount (₹)" required>
+
+<select id="cat"></select>
+
+<input id="note" placeholder="Note (optional)" maxlength="120">
+
+<input id="date" type="date" required>
+
+<button class="main">Add entry</button>
+
+</form>
+
+<h3>Entries</h3>
+<ul id="list"></ul>
+
+</section>
+
+
+<!-- SUMMARY -->
+
+<section data-p="summary" hidden>
+
+<h3>Spending by category</h3>
+
+<div id="pie"></div>
+<div id="cats"></div>
+
+<h3>Last 6 months</h3>
+
+<p>
+<span class="in">■ Income</span>
+<span class="out">■ Spent</span>
+</p>
+
+<div id="trend"></div>
+
+</section>
+
+
+<!-- SETTINGS -->
+
+<section data-p="settings" hidden>
+
+<h3>Customise</h3>
+
+<label>
+App colour
+<input type="color" id="accent">
+</label>
+
+<label>
+Expense categories (separate with commas)
+<input id="cout">
+</label>
+
+<label>
+Income categories
+<input id="cin">
+</label>
+
+<h3>Monthly budgets (₹)</h3>
+<div id="budgets"></div>
+
+<button class="main" id="apply" type="button">
+Save settings
+</button>
+
+<h3>Backup</h3>
+
+<p class="muted">
+Download a copy regularly. Restore replaces the transactions
+in your current account.
+</p>
+
+<div class="row">
+<button id="save" type="button">Save backup</button>
+<button id="load" type="button">Restore backup</button>
+</div>
+
+<input type="file" id="file"
+accept=".json,application/json" hidden>
+
+</section>
+
+</section>
+
 </main>
-<nav id="appNav" hidden><a href="#home">Home</a><a href="#summary">Summary</a><a href="#settings">Settings</a></nav>
+
+
+<nav id="appNav" hidden>
+<a href="#home">Home</a>
+<a href="#summary">Summary</a>
+<a href="#settings">Settings</a>
+</nav>
+
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import { getFirestore, collection, doc, getDocs, setDoc, deleteDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+// FIREBASE IMPORTS
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+
+import {
+getAuth,
+onAuthStateChanged,
+createUserWithEmailAndPassword,
+signInWithEmailAndPassword,
+signOut,
+GoogleAuthProvider,
+signInWithPopup
+}
+from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+import {
+getFirestore,
+collection,
+doc,
+getDocs,
+setDoc,
+deleteDoc,
+onSnapshot,
+serverTimestamp
+}
+from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+
+// FIREBASE CONFIGURATION
 
 const firebaseConfig = {
-  apiKey: "AIzaSyB3uL4GevYBz5GtRVARNMUO6B4TY-qaAjc",
-  authDomain: "my-money-61bf4.firebaseapp.com",
-  projectId: "my-money-61bf4",
-  storageBucket: "my-money-61bf4.firebasestorage.app",
-  messagingSenderId: "528375217613",
-  appId: "1:528375217613:web:5dae9ef97f94ea9309d884",
-  measurementId: "G-250LWLVD1V"
+apiKey: "AIzaSyB3uL4GevYBz5GtRVARNMUO6B4TY-qaAjc",
+authDomain: "my-money-61bf4.firebaseapp.com",
+projectId: "my-money-61bf4",
+storageBucket: "my-money-61bf4.firebasestorage.app",
+messagingSenderId: "528375217613",
+appId: "1:528375217613:web:5dae9ef97f94ea9309d884",
+measurementId: "G-250LWLVD1V"
 };
+
+
+// INITIALIZE FIREBASE
 
 const appFirebase = initializeApp(firebaseConfig);
 const auth = getAuth(appFirebase);
 const db = getFirestore(appFirebase);
-const $ = id => document.getElementById(id);
-const CATS = {out:['Food','Travel','Rent','Bills','Shopping','Health','Loan / EMI','Other'],in:['Salary','Freelance','Borrowed','Other']};
-let cfg={accent:'#1d6b5a',budget:{},cats:CATS};
-let data=[];
-let currentUser=null;
-let stopTransactions=null, stopSettings=null;
-let cloudReady=false;
-let writeQueue=Promise.resolve();
-const COL=['#e8684a','#4a90d9','#e5b23c','#7ac074','#a678d6','#3fb8af','#d96a9b','#8a9ba8'];
-const today=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
-$('date').value=today; $('month').value=today.slice(0,7);
-const rs=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
-function message(text){$('authMessage').textContent=text}
-function status(text){$('syncStatus').textContent=text}
-function userPath(){return `users/${currentUser.uid}`}
-function transactionsRef(){return collection(db, userPath(), 'transactions')}
-function settingsRef(){return doc(db, userPath(), 'settings', 'main')}
-function localData(){try{return JSON.parse(localStorage.getItem('money')||'[]')}catch{return []}}
-function localCfg(){try{return JSON.parse(localStorage.getItem('moneycfg')||'{}')}catch{return {}}}
-function persistLocal(){try{localStorage.setItem('money',JSON.stringify(data));localStorage.setItem('moneycfg',JSON.stringify(cfg))}catch(e){status('Cloud sync is active, but this browser could not cache a local copy.')}}
-function fill(){const cats=cfg.cats||CATS;$('cat').replaceChildren(...(cats[$('type').value]||[]).map(c=>new Option(c)))}
-function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
-function draw(){
- const rows=data.filter(x=>(x.date||'').startsWith($('month').value)).sort((a,b)=>b.date.localeCompare(a.date));
- const sum=t=>rows.filter(x=>x.type===t).reduce((s,x)=>s+Number(x.amt||0),0);
- $('bal').textContent=rs(sum('in')-sum('out'));
- $('inc').textContent='Income '+rs(sum('in'));$('exp').textContent='Spent '+rs(sum('out'));
- const by={};rows.filter(x=>x.type==='out').forEach(x=>by[x.cat]=(by[x.cat]||0)+Number(x.amt||0));
- const categories=cfg.cats||CATS;
- const names=[...new Set([...Object.keys(by),...(categories.out||[]).filter(c=>cfg.budget?.[c])])].sort((a,b)=>(by[b]||0)-(by[a]||0));
- let at=0;const parts=[];
- $('cats').replaceChildren(...names.flatMap((c,i)=>{
-  const v=by[c]||0,lim=cfg.budget?.[c],col=COL[i%COL.length],pct=v/(sum('out')||1)*100;
-  if(v){parts.push(col+' '+at+'% '+(at+pct)+'%');at+=pct}
-  const head=el('div',c+': '+rs(v)+(lim?' of '+rs(lim)+(v>lim?', over by '+rs(v-lim):', '+rs(lim-v)+' left'):''),lim&&v>lim?'out':'');
-  const dot=el('span','','dot');dot.style.background=col;head.prepend(dot);
-  const track=el('div','','track'),f=el('i','');f.style.width=Math.min(100,lim?v/lim*100:pct)+'%';f.style.background=col;track.append(f);return[head,track]}));
- $('pie').style.background=parts.length?'conic-gradient('+parts+')':'var(--line)';
- const [yy,mm]=($('month').value||today.slice(0,7)).split('-').map(Number);
- const months=[5,4,3,2,1,0].map(n=>{const d=new Date(Date.UTC(yy,mm-1-n,1)),k=d.toISOString().slice(0,7);const t=y=>data.filter(x=>x.type===y&&x.date.startsWith(k)).reduce((s,x)=>s+Number(x.amt||0),0);return{label:d.toLocaleString('en',{month:'short',timeZone:'UTC'}),i:t('in'),o:t('out')}});
- const max=Math.max(1,...months.flatMap(m=>[m.i,m.o]));
- $('trend').replaceChildren(...months.map(m=>{const w=el('div',''),p=el('div','','pair');[['in',m.i],['out',m.o]].forEach(([k,v])=>{const i=el('i','');i.style.height=v/max*100+'%';i.style.background='var(--'+k+')';p.append(i)});w.append(p,el('div',m.label));return w}));
- $('list').replaceChildren(...rows.map(x=>{
-  const li=el('li',''),s=el('span',(x.cat||'Uncategorised')+(x.note?', '+x.note:''));s.append(el('small',x.date||''));
-  const del=el('button','✕');del.type='button';del.ariaLabel='Delete entry';
-  del.onclick=async()=>{if(!confirm('Delete this entry?'))return;try{if(currentUser&&x.id)await deleteDoc(doc(db,userPath(),'transactions',x.id));data=data.filter(y=>y.id!==x.id);persistLocal();draw()}catch(e){alert('Could not delete this entry: '+e.message)}};
-  li.append(s,el('b',(x.type==='in'?'+':'−')+rs(x.amt),x.type),del);return li}));
- if(!rows.length)$('list').append(el('li','No entries this month. Add your first one above.'));
-}
-function renderSettings(){
- document.documentElement.style.setProperty('--accent',cfg.accent||'#1d6b5a');
- $('accent').value=cfg.accent||'#1d6b5a';
- $('cout').value=(cfg.cats?.out||CATS.out).join(', ');
- $('cin').value=(cfg.cats?.in||CATS.in).join(', ');
- $('budgets').replaceChildren(...(cfg.cats?.out||CATS.out).map(c=>{const l=el('label',c),i=el('input','');i.type='number';i.inputMode='decimal';i.min=0;i.value=cfg.budget?.[c]||'';i.dataset.c=c;l.append(i);return l}));
-}
-async function saveSettingsCloud(){
- if(!currentUser)throw new Error('Sign in first.');
- await setDoc(settingsRef(),{...cfg,updatedAt:serverTimestamp()});
-}
-async function startCloud(user){
- currentUser=user; cloudReady=false; data=[];
- $('auth').hidden=true;$('app').hidden=false;$('appNav').hidden=false;$('logout').hidden=false;
- status('Checking your cloud data…');
- if(stopTransactions)stopTransactions();if(stopSettings)stopSettings();
- try{
-  const txRef=transactionsRef();
-  const existing=await getDocs(txRef);
-  const old=localData();
-  if(existing.empty && old.length){
-   status('Moving existing entries from this device to your account…');
-   for(const item of old){
-    const {id,...clean}=item;
-    await setDoc(doc(txRef),clean);
-   }
-  }
-  const settingsSnap=await getDocs(collection(db,userPath(),'settings'));
-  if(settingsSnap.empty){
-   const oldCfg=localCfg();
-   const initial={accent:oldCfg.accent||'#1d6b5a',budget:oldCfg.budget||{},cats:oldCfg.cats||CATS};
-   await setDoc(settingsRef(),initial);
-  }
-  stopTransactions=onSnapshot(txRef,snap=>{
-   data=snap.docs.map(d=>({id:d.id,...d.data()}));
-   persistLocal();draw();cloudReady=true;status('Synced to Firebase · '+user.email);
-  },err=>status('Sync error: '+err.message));
-  stopSettings=onSnapshot(settingsRef(),snap=>{
-   if(snap.exists()){const v=snap.data();cfg={accent:v.accent||'#1d6b5a',budget:v.budget||{},cats:v.cats||CATS};renderSettings();fill();draw();persistLocal()}
-  },err=>status('Settings sync error: '+err.message));
- }catch(e){
-  status('Firebase setup error: '+e.message);
-  alert('Could not connect to your cloud data. Check Firestore rules and Firebase setup.\\n\\n'+e.message);
- }
-}
-$('authForm').onsubmit=async e=>{
- e.preventDefault();try{await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value)}catch(err){message(authError(err))}
-};
-$('signUp').onclick=async()=>{
- try{await createUserWithEmailAndPassword(auth,$('email').value.trim(),$('password').value)}catch(err){message(authError(err))}
-};
-function authError(err){
- const map={'auth/invalid-credential':'Email or password is incorrect.','auth/email-already-in-use':'An account with this email already exists.','auth/weak-password':'Use a password with at least 6 characters.','auth/invalid-email':'Enter a valid email address.'};
- return map[err.code]||err.message;
-}
-$('logout').onclick=async()=>{if(stopTransactions)stopTransactions();if(stopSettings)stopSettings();stopTransactions=stopSettings=null;await signOut(auth)};
-onAuthStateChanged(auth,user=>{
- if(user){startCloud(user)}else{
-  currentUser=null;cloudReady=false;data=localData();cfg={accent:'#1d6b5a',budget:{},...localCfg()};cfg.cats=cfg.cats||CATS;
-  $('auth').hidden=false;$('app').hidden=true;$('appNav').hidden=true;$('logout').hidden=true;
-  message('Sign in to sync your data across devices. Existing data on this browser will be offered for migration when your account has no transactions.');
- }
+
+const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({
+prompt: "select_account"
 });
-$('type').onchange=fill;$('month').onchange=draw;
-$('f').onsubmit=async e=>{
- e.preventDefault();if(!currentUser||!cloudReady){alert('Wait until your account is connected.');return}
- const item={type:$('type').value,amt:Number($('amt').value),cat:$('cat').value,note:$('note').value.trim(),date:$('date').value};
- if(!Number.isFinite(item.amt)||item.amt<=0||!item.date){alert('Enter a valid amount and date.');return}
- try{await setDoc(doc(transactionsRef()),item);$('month').value=item.date.slice(0,7);$('amt').value='';$('note').value='';}
- catch(err){alert('Could not save entry: '+err.message)}
+
+const $ = id => document.getElementById(id);
+
+
+// DEFAULT CATEGORIES
+
+const CATS = {
+out:['Food','Travel','Rent','Bills','Shopping','Health','Loan / EMI','Other'],
+in:['Salary','Freelance','Borrowed','Other']
 };
-$('apply').onclick=async()=>{
- const list=id=>[...new Set($(id).value.split(',').map(t=>t.trim()).filter(Boolean))];
- const out=list('cout'),inc=list('cin');
- if(!out.length||!inc.length){alert('Keep at least one category in each list.');return}
- const budget={};$('budgets').querySelectorAll('input').forEach(i=>{if(Number(i.value)>0&&out.includes(i.dataset.c))budget[i.dataset.c]=Number(i.value)});
- cfg={accent:$('accent').value,budget,cats:{out,in:inc}};
- renderSettings();fill();draw();
- try{await saveSettingsCloud();persistLocal();alert('Settings saved and synced.')}catch(e){alert('Could not sync settings: '+e.message)}
+
+let cfg = {
+accent:'#1d6b5a',
+budget:{},
+cats:CATS
 };
-$('save').onclick=()=>{
- const backup={format:'my-money-backup-v2',transactions:data.map(({id,...x})=>x),settings:cfg,exportedAt:new Date().toISOString()};
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}));a.download='my-money-backup-'+today+'.json';a.click();URL.revokeObjectURL(a.href);
-};
-$('load').onclick=()=>$('file').click();
-$('file').onchange=async e=>{
- try{
-  const raw=JSON.parse(await e.target.files[0].text());
-  const entries=Array.isArray(raw)?raw:raw.transactions;
-  if(!Array.isArray(entries)||!entries.every(x=>x.date&&typeof x.amt==='number'&&['in','out'].includes(x.type)))throw new Error('Invalid backup format.');
-  if(!confirm('Replace all cloud transactions in this account with this backup? Download a backup first if needed.'))return;
-  const existing=await getDocs(transactionsRef());
-  for(const d of existing.docs)await deleteDoc(d.ref);
-  for(const x of entries){const {id,...clean}=x;await setDoc(doc(transactionsRef()),clean)}
-  if(raw.settings){cfg=raw.settings;await saveSettingsCloud();renderSettings()}
-  alert('Backup restored and synced.');
- }catch(err){alert('Could not restore backup: '+err.message)}finally{e.target.value=''}
-};
-function page(){
- const p=['summary','settings'].includes(location.hash.slice(1))?location.hash.slice(1):'home';
- document.querySelectorAll('[data-p]').forEach(e=>e.hidden=e.dataset.p!==p);
- document.querySelectorAll('nav a').forEach(a=>a.className=a.hash==='#'+p?'on':'');
- if(!$('app').hidden)scrollTo(0,0);
+
+let data = [];
+let currentUser = null;
+
+let stopTransactions = null;
+let stopSettings = null;
+let cloudReady = false;
+
+const COL = [
+'#e8684a','#4a90d9','#e5b23c','#7ac074',
+'#a678d6','#3fb8af','#d96a9b','#8a9ba8'
+];
+
+const today = new Date(
+Date.now()-new Date().getTimezoneOffset()*60000
+).toISOString().slice(0,10);
+
+$('date').value = today;
+$('month').value = today.slice(0,7);
+
+const rs = n =>
+'₹'+Number(n||0).toLocaleString('en-IN',{
+maximumFractionDigits:2
+});
+
+function message(text){
+$('authMessage').textContent = text;
 }
-onhashchange=page;
-renderSettings();fill();page();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+
+function status(text){
+$('syncStatus').textContent = text;
+}
+
+
+// USER DATA PATHS
+
+function userPath(){
+return `users/${currentUser.uid}`;
+}
+
+function transactionsRef(){
+return collection(db,userPath(),'transactions');
+}
+
+function settingsRef(){
+return doc(db,userPath(),'settings','main');
+}
+
+
+// LOCAL STORAGE
+
+function localData(){
+try{
+return JSON.parse(localStorage.getItem('money')||'[]');
+}catch{
+return [];
+}
+}
+
+function localCfg(){
+try{
+return JSON.parse(localStorage.getItem('moneycfg')||'{}');
+}catch{
+return {};
+}
+}
+
+function persistLocal(){
+try{
+localStorage.setItem('money',JSON.stringify(data));
+localStorage.setItem('moneycfg',JSON.stringify(cfg));
+}catch(e){
+if(currentUser){
+status('Cloud sync is active, but local caching failed.');
+}
+}
+}
+
+
+// CATEGORY SELECT
+
+function fill(){
+const cats = cfg.cats||CATS;
+
+$('cat').replaceChildren(
+...(cats[$('type').value]||[]).map(c=>new Option(c))
+);
+}
+
+
+// CREATE HTML ELEMENTS
+
+function el(tag,text,cls){
+const e = document.createElement(tag);
+e.textContent = text;
+if(cls)e.className = cls;
+return e;
+}
+
+
+// DASHBOARD RENDERING
+
+function draw(){
+
+const rows = data.filter(
+x=>(x.date||'').startsWith($('month').value)
+).sort((a,b)=>b.date.localeCompare(a.date));
+
+const sum = t => rows
+.filter(x=>x.type===t)
+.reduce((s,x)=>s+Number(x.amt||0),0);
+
+$('bal').textContent = rs(sum('in')-sum('out'));
+
+$('inc').textContent = 'Income '+rs(sum('in'));
+$('exp').textContent = 'Spent '+rs(sum('out'));
+
+const by = {};
+
+rows.filter(x=>x.type==='out').forEach(x=>{
+by[x.cat]=(by[x.cat]||0)+Number(x.amt||0);
+});
+
+const categories = cfg.cats||CATS;
+
+const names = [
+...new Set([
+...Object.keys(by),
+...(categories.out||[]).filter(c=>cfg.budget?.[c])
+])
+].sort((a,b)=>(by[b]||0)-(by[a]||0));
+
+let at = 0;
+const parts = [];
+
+$('cats').replaceChildren(
+...names.flatMap((c,i)=>{
+
+const v = by[c]||0;
+const lim = cfg.budget?.[c];
+const col = COL[i%COL.length];
+const pct = v/(sum('out')||1)*100;
+
+if(v){
+parts.push(col+' '+at+'% '+(at+pct)+'%');
+at+=pct;
+}
+
+const head = el(
+'div',
+c+': '+rs(v)+
+(lim?' of '+rs(lim)+
+(v>lim?', over by '+rs(v-lim):
+', '+rs(lim-v)+' left'):''),
+lim&&v>lim?'out':''
+);
+
+const dot = el('span','','dot');
+dot.style.background = col;
+head.prepend(dot);
+
+const track = el('div','','track');
+const f = el('i','');
+
+f.style.width =
+Math.min(100,lim?v/lim*100:pct)+'%';
+
+f.style.background = col;
+
+track.append(f);
+
+return [head,track];
+
+})
+);
+
+$('pie').style.background =
+parts.length?'conic-gradient('+parts+')':'var(--line)';
+
+
+// SIX MONTH TREND
+
+const [yy,mm] = ($('month').value||today.slice(0,7))
+.split('-').map(Number);
+
+const months = [5,4,3,2,1,0].map(n=>{
+
+const d = new Date(Date.UTC(yy,mm-1-n,1));
+const k = d.toISOString().slice(0,7);
+
+const t = y => data
+.filter(x=>x.type===y&&x.date.startsWith(k))
+.reduce((s,x)=>s+Number(x.amt||0),0);
+
+return {
+label:d.toLocaleString('en',{
+month:'short',timeZone:'UTC'
+}),
+i:t('in'),
+o:t('out')
+};
+
+});
+
+const max = Math.max(
+1,...months.flatMap(m=>[m.i,m.o])
+);
+
+$('trend').replaceChildren(
+...months.map(m=>{
+
+const w = el('div','');
+const p = el('div','','pair');
+
+[['in',m.i],['out',m.o]].forEach(([k,v])=>{
+
+const i = el('i','');
+
+i.style.height = v/max*100+'%';
+i.style.background = 'var(--'+k+')';
+
+p.append(i);
+
+});
+
+w.append(p,el('div',m.label));
+
+return w;
+
+})
+);
+
+
+// TRANSACTION LIST
+
+$('list').replaceChildren(
+...rows.map(x=>{
+
+const li = el('li','');
+
+const s = el(
+'span',
+(x.cat||'Uncategorised')+
+(x.note?', '+x.note:'')
+);
+
+s.append(el('small',x.date||''));
+
+const del = el('button','✕');
+
+del.type = 'button';
+del.ariaLabel = 'Delete entry';
+
+del.onclick = async()=>{
+
+if(!confirm('Delete this entry?'))return;
+
+try{
+
+if(currentUser&&x.id){
+await deleteDoc(
+doc(db,userPath(),'transactions',x.id)
+);
+}
+
+data = data.filter(y=>y.id!==x.id);
+
+persistLocal();
+draw();
+
+}catch(e){
+
+alert('Could not delete this entry: '+e.message);
+
+}
+
+};
+
+li.append(
+s,
+el('b',(x.type==='in'?'+':'−')+rs(x.amt),x.type),
+del
+);
+
+return li;
+
+})
+);
+
+if(!rows.length){
+$('list').append(
+el('li','No entries this month. Add your first one above.')
+);
+}
+
+}
+
+
+// SETTINGS
+
+function renderSettings(){
+
+document.documentElement.style.setProperty(
+'--accent',cfg.accent||'#1d6b5a'
+);
+
+$('accent').value = cfg.accent||'#1d6b5a';
+
+$('cout').value =
+(cfg.cats?.out||CATS.out).join(', ');
+
+$('cin').value =
+(cfg.cats?.in||CATS.in).join(', ');
+
+$('budgets').replaceChildren(
+...(cfg.cats?.out||CATS.out).map(c=>{
+
+const l = el('label',c);
+const i = el('input','');
+
+i.type = 'number';
+i.inputMode = 'decimal';
+i.min = 0;
+i.value = cfg.budget?.[c]||'';
+i.dataset.c = c;
+
+l.append(i);
+
+return l;
+
+})
+);
+
+}
+
+
+async function saveSettingsCloud(){
+
+if(!currentUser){
+throw new Error('Sign in first.');
+}
+
+await setDoc(settingsRef(),{
+...cfg,
+updatedAt:serverTimestamp()
+});
+
+}
+
+
+// FIRESTORE CLOUD CONNECTION
+
+async function startCloud(user){
+
+currentUser = user;
+cloudReady = false;
+data = [];
+
+$('auth').hidden = true;
+$('app').hidden = false;
+$('appNav').hidden = false;
+$('logout').hidden = false;
+
+status('Checking your cloud data…');
+
+if(stopTransactions)stopTransactions();
+if(stopSettings)stopSettings();
+
+try{
+
+const txRef = transactionsRef();
+
+const existing = await getDocs(txRef);
+
+const old = localData();
+
+
+// MIGRATE OLD LOCAL TRANSACTIONS
+
+if(existing.empty&&old.length){
+
+status('Moving existing entries from this device to your account…');
+
+for(const item of old){
+
+const {id,...clean} = item;
+
+await setDoc(doc(txRef),clean);
+
+}
+
+}
+
+
+// INITIAL SETTINGS
+
+const settingsSnap = await getDocs(
+collection(db,userPath(),'settings')
+);
+
+if(settingsSnap.empty){
+
+const oldCfg = localCfg();
+
+const initial = {
+accent:oldCfg.accent||'#1d6b5a',
+budget:oldCfg.budget||{},
+cats:oldCfg.cats||CATS
+};
+
+await setDoc(settingsRef(),initial);
+
+}
+
+
+// LIVE TRANSACTION SYNC
+
+stopTransactions = onSnapshot(
+txRef,
+snap=>{
+
+data = snap.docs.map(d=>({
+id:d.id,
+...d.data()
+}));
+
+persistLocal();
+draw();
+
+cloudReady = true;
+
+status('Synced to Firebase · '+(user.email||user.displayName||'Google user'));
+
+},
+err=>status('Sync error: '+err.message)
+);
+
+
+// LIVE SETTINGS SYNC
+
+stopSettings = onSnapshot(
+settingsRef(),
+snap=>{
+
+if(snap.exists()){
+
+const v = snap.data();
+
+cfg = {
+accent:v.accent||'#1d6b5a',
+budget:v.budget||{},
+cats:v.cats||CATS
+};
+
+renderSettings();
+fill();
+draw();
+persistLocal();
+
+}
+
+},
+err=>status('Settings sync error: '+err.message)
+);
+
+}catch(e){
+
+status('Firebase setup error: '+e.message);
+
+alert(
+'Could not connect to your cloud data. Check Firestore rules and Firebase setup.\n\n'+
+e.message
+);
+
+}
+
+}
+
+
+// EMAIL PASSWORD SIGN IN
+
+$('authForm').onsubmit = async e=>{
+
+e.preventDefault();
+
+try{
+
+message('Signing in…');
+
+await signInWithEmailAndPassword(
+auth,
+$('email').value.trim(),
+$('password').value
+);
+
+}catch(err){
+
+message(authError(err));
+
+}
+
+};
+
+
+// CREATE EMAIL ACCOUNT
+
+$('signUp').onclick = async()=>{
+
+try{
+
+message('Creating your account…');
+
+await createUserWithEmailAndPassword(
+auth,
+$('email').value.trim(),
+$('password').value
+);
+
+}catch(err){
+
+message(authError(err));
+
+}
+
+};
+
+
+// GOOGLE SIGN IN
+
+$('googleSignIn').onclick = async()=>{
+
+try{
+
+message('Connecting to Google…');
+
+const result = await signInWithPopup(
+auth,
+googleProvider
+);
+
+message('Google sign-in successful!');
+
+console.log('Google authenticated:',result.user.uid);
+
+}catch(err){
+
+if(err.code==='auth/popup-closed-by-user'){
+message('Google sign-in was cancelled.');
+}
+else if(err.code==='auth/popup-blocked'){
+message('Popup blocked. Allow popups and try again.');
+}
+else{
+message(authError(err));
+}
+
+}
+
+};
+
+
+// AUTHENTICATION ERRORS
+
+function authError(err){
+
+const map = {
+
+'auth/invalid-credential':
+'Email or password is incorrect.',
+
+'auth/email-already-in-use':
+'An account with this email already exists.',
+
+'auth/weak-password':
+'Use a password with at least 6 characters.',
+
+'auth/invalid-email':
+'Enter a valid email address.',
+
+'auth/popup-closed-by-user':
+'Google sign-in was cancelled.',
+
+'auth/popup-blocked':
+'Your browser blocked the Google sign-in popup.',
+
+'auth/unauthorized-domain':
+'This website domain is not authorised in Firebase.',
+
+'auth/account-exists-with-different-credential':
+'An account already exists with this email. Sign in using your original method.',
+
+'auth/network-request-failed':
+'Network error. Check your internet connection.'
+
+};
+
+return map[err.code]||err.message;
+
+}
+
+
+// SIGN OUT
+
+$('logout').onclick = async()=>{
+
+if(stopTransactions)stopTransactions();
+if(stopSettings)stopSettings();
+
+stopTransactions = null;
+stopSettings = null;
+
+await signOut(auth);
+
+};
+
+
+// AUTHENTICATION STATE LISTENER
+
+onAuthStateChanged(auth,user=>{
+
+if(user){
+
+startCloud(user);
+
+}else{
+
+currentUser = null;
+cloudReady = false;
+data = localData();
+
+cfg = {
+accent:'#1d6b5a',
+budget:{},
+...localCfg()
+};
+
+cfg.cats = cfg.cats||CATS;
+
+$('auth').hidden = false;
+$('app').hidden = true;
+$('appNav').hidden = true;
+$('logout').hidden = true;
+
+message(
+'Sign in to sync your data across devices. Existing data on this browser will be offered for migration when your account has no transactions.'
+);
+
+}
+
+});
+
+
+// TRANSACTION FORM
+
+$('type').onchange = fill;
+$('month').onchange = draw;
+
+$('f').onsubmit = async e=>{
+
+e.preventDefault();
+
+if(!currentUser||!cloudReady){
+
+alert('Wait until your account is connected.');
+return;
+
+}
+
+const item = {
+
+type:$('type').value,
+amt:Number($('amt').value),
+cat:$('cat').value,
+note:$('note').value.trim(),
+date:$('date').value
+
+};
+
+if(!Number.isFinite(item.amt)||item.amt<=0||!item.date){
+
+alert('Enter a valid amount and date.');
+return;
+
+}
+
+try{
+
+await setDoc(doc(transactionsRef()),item);
+
+$('month').value = item.date.slice(0,7);
+$('amt').value = '';
+$('note').value = '';
+
+}catch(err){
+
+alert('Could not save entry: '+err.message);
+
+}
+
+};
+
+
+// SAVE SETTINGS
+
+$('apply').onclick = async()=>{
+
+const list = id=>[
+...new Set(
+$(id).value.split(',').map(t=>t.trim()).filter(Boolean)
+)
+];
+
+const out = list('cout');
+const inc = list('cin');
+
+if(!out.length||!inc.length){
+
+alert('Keep at least one category in each list.');
+return;
+
+}
+
+const budget = {};
+
+$('budgets').querySelectorAll('input').forEach(i=>{
+
+if(Number(i.value)>0&&out.includes(i.dataset.c)){
+budget[i.dataset.c] = Number(i.value);
+}
+
+});
+
+cfg = {
+accent:$('accent').value,
+budget,
+cats:{out:out,in:inc}
+};
+
+renderSettings();
+fill();
+draw();
+
+try{
+
+await saveSettingsCloud();
+persistLocal();
+
+alert('Settings saved and synced.');
+
+}catch(e){
+
+alert('Could not sync settings: '+e.message);
+
+}
+
+};
+
+
+// BACKUP
+
+$('save').onclick = ()=>{
+
+const backup = {
+
+format:'my-money-backup-v2',
+
+transactions:data.map(({id,...x})=>x),
+
+settings:cfg,
+
+exportedAt:new Date().toISOString()
+
+};
+
+const a = document.createElement('a');
+
+a.href = URL.createObjectURL(
+new Blob(
+[JSON.stringify(backup,null,2)],
+{type:'application/json'}
+)
+);
+
+a.download = 'my-money-backup-'+today+'.json';
+
+a.click();
+
+URL.revokeObjectURL(a.href);
+
+};
+
+
+// RESTORE BACKUP
+
+$('load').onclick = ()=>$('file').click();
+
+$('file').onchange = async e=>{
+
+try{
+
+const raw = JSON.parse(
+await e.target.files[0].text()
+);
+
+const entries = Array.isArray(raw)?raw:raw.transactions;
+
+if(
+!Array.isArray(entries)||
+!entries.every(x=>
+x.date&&
+typeof x.amt==='number'&&
+['in','out'].includes(x.type)
+)
+){
+
+throw new Error('Invalid backup format.');
+
+}
+
+if(!confirm(
+'Replace all cloud transactions in this account with this backup? Download a backup first if needed.'
+))return;
+
+const existing = await getDocs(transactionsRef());
+
+for(const d of existing.docs){
+await deleteDoc(d.ref);
+}
+
+for(const x of entries){
+
+const {id,...clean} = x;
+
+await setDoc(doc(transactionsRef()),clean);
+
+}
+
+if(raw.settings){
+
+cfg = raw.settings;
+
+await saveSettingsCloud();
+
+renderSettings();
+
+}
+
+alert('Backup restored and synced.');
+
+}catch(err){
+
+alert('Could not restore backup: '+err.message);
+
+}finally{
+
+e.target.value = '';
+
+}
+
+};
+
+
+// NAVIGATION
+
+function page(){
+
+const p = ['summary','settings'].includes(
+location.hash.slice(1)
+)?location.hash.slice(1):'home';
+
+document.querySelectorAll('[data-p]').forEach(e=>{
+e.hidden = e.dataset.p!==p;
+});
+
+document.querySelectorAll('nav a').forEach(a=>{
+a.className = a.hash==='#'+p?'on':'';
+});
+
+if(!$('app').hidden)scrollTo(0,0);
+
+}
+
+onhashchange = page;
+
+renderSettings();
+fill();
+page();
+
+
+// SERVICE WORKER
+
+if('serviceWorker' in navigator){
+
+navigator.serviceWorker.register('./sw.js')
+.catch(err=>console.log('Service worker registration:',err));
+
+}
+
 </script>
 </body>
 </html>
