@@ -24,11 +24,23 @@ li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px sol
 li span{flex:1}small{display:block;color:var(--mute)}li button{width:auto;padding:6px 10px}
 .in{color:var(--in)}.out{color:var(--out)}
 .bar{height:6px;background:var(--out);border-radius:3px;margin:2px 0 10px}
+.main{background:var(--accent,#1d6b5a);color:#fff}
+[hidden]{display:none!important}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:8px;padding:8px 16px calc(8px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+nav a{flex:1;text-align:center;padding:10px;color:var(--mute);text-decoration:none;border-radius:8px}
+nav a.on{background:var(--accent,#1d6b5a);color:#fff}
+body{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+#pie{width:180px;height:180px;border-radius:50%;margin:12px auto}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.track{height:8px;background:var(--line);border-radius:4px;margin:4px 0 12px}.track i{display:block;height:100%;border-radius:4px}
+#trend{display:flex;gap:8px;align-items:flex-end;text-align:center;font-size:12px}#trend>div{flex:1}
+.pair{display:flex;gap:3px;height:110px;align-items:flex-end;justify-content:center}.pair i{width:12px}
+label{display:block;margin:8px 0}
 </style></head><body><main>
 <label>Month <input type="month" id="month"></label>
 <p id="bal"></p>
 <div class="row"><span class="in" id="inc"></span><span class="out" id="exp"></span></div>
-<form id="f">
+<section data-p="home"><form id="f">
 <select id="type"><option value="out">Expense</option><option value="in">Income</option></select>
 <input id="amt" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="Amount (₹)" required>
 <select id="cat"></select>
@@ -36,14 +48,25 @@ li span{flex:1}small{display:block;color:var(--mute)}li button{width:auto;paddin
 <input id="date" type="date" required>
 <button class="main">Add entry</button>
 </form>
-<h3>Spending by category</h3><div id="cats"></div>
-<h3>Entries</h3><ul id="list"></ul>
+<h3>Entries</h3><ul id="list"></ul></section>
+<section data-p="summary" hidden><h3>Spending by category</h3><div id="pie"></div><div id="cats"></div><h3>Last 6 months</h3><p><span class="in">■ Income</span> <span class="out">■ Spent</span></p><div id="trend"></div></section>
+<section data-p="settings" hidden><h3>Customise</h3>
+<label>App colour <input type="color" id="accent"></label>
+<label>Expense categories (separate with commas)<input id="cout"></label>
+<label>Income categories<input id="cin"></label>
+<h3>Monthly budgets (₹)</h3><div id="budgets"></div>
+<button class="main" id="apply">Save settings</button><h3>Backup</h3>
 <div class="row"><button id="save">Save backup</button><button id="load">Restore backup</button></div>
 <input type="file" id="file" accept=".json" hidden>
-</main>
+</section></main>
+<nav><a href="#home">Home</a><a href="#summary">Summary</a><a href="#settings">Settings</a></nav>
 <script>
 const $=id=>document.getElementById(id);
 const CATS={out:['Food','Travel','Rent','Bills','Shopping','Health','Loan / EMI','Other'],in:['Salary','Freelance','Borrowed','Other']};
+let cfg={accent:'#1d6b5a',budget:{}};
+try{Object.assign(cfg,JSON.parse(localStorage.getItem('moneycfg')||'{}'))}catch(e){}
+Object.assign(CATS,cfg.cats||{});
+const COL=['#e8684a','#4a90d9','#e5b23c','#7ac074','#a678d6','#3fb8af','#d96a9b','#8a9ba8'];
 let data=[];
 try{data=JSON.parse(localStorage.getItem('money')||'[]')}catch(e){alert('Could not read saved entries.')}
 const today=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
@@ -58,7 +81,23 @@ function draw(){
  $('bal').textContent=rs(sum('in')-sum('out'));
  $('inc').textContent='Income '+rs(sum('in'));$('exp').textContent='Spent '+rs(sum('out'));
  const by={};rows.filter(x=>x.type==='out').forEach(x=>by[x.cat]=(by[x.cat]||0)+x.amt);
- $('cats').replaceChildren(...Object.entries(by).sort((a,b)=>b[1]-a[1]).flatMap(([c,v])=>{const b=el('div','','bar');b.style.width=v/sum('out')*100+'%';return[el('div',c+': '+rs(v)),b]}));
+ const names=[...new Set([...Object.keys(by),...CATS.out.filter(c=>cfg.budget[c])])].sort((a,b)=>(by[b]||0)-(by[a]||0));
+ let at=0;const parts=[];
+ $('cats').replaceChildren(...names.flatMap((c,i)=>{
+  const v=by[c]||0,lim=cfg.budget[c],col=COL[i%COL.length],pct=v/(sum('out')||1)*100;
+  if(v){parts.push(col+' '+at+'% '+(at+pct)+'%');at+=pct}
+  const head=el('div',c+': '+rs(v)+(lim?' of '+rs(lim)+(v>lim?', over by '+rs(v-lim):', '+rs(lim-v)+' left'):''),lim&&v>lim?'out':'');
+  const dot=el('span','','dot');dot.style.background=col;head.prepend(dot);
+  const t=el('div','','track'),f=el('i','');f.style.width=Math.min(100,lim?v/lim*100:pct)+'%';f.style.background=col;t.append(f);return[head,t]}));
+ $('pie').style.background=parts.length?'conic-gradient('+parts+')':'var(--line)';
+ const [yy,mm]=($('month').value||today.slice(0,7)).split('-').map(Number);
+ const months=[5,4,3,2,1,0].map(n=>{const d=new Date(Date.UTC(yy,mm-1-n,1)),k=d.toISOString().slice(0,7);
+  const t=y=>data.filter(x=>x.type===y&&x.date.startsWith(k)).reduce((s,x)=>s+x.amt,0);
+  return{label:d.toLocaleString('en',{month:'short',timeZone:'UTC'}),i:t('in'),o:t('out')}});
+ const max=Math.max(1,...months.flatMap(m=>[m.i,m.o]));
+ $('trend').replaceChildren(...months.map(m=>{const w=el('div',''),p=el('div','','pair');
+  [['in',m.i],['out',m.o]].forEach(([k,v])=>{const i=el('i','');i.style.height=v/max*100+'%';i.style.background='var(--'+k+')';p.append(i)});
+  w.append(p,el('div',m.label));return w}));
  $('list').replaceChildren(...rows.map(x=>{
   const li=el('li',''),s=el('span',x.cat+(x.note?', '+x.note:''));s.append(el('small',x.date));
   const d=el('button','✕');d.ariaLabel='Delete entry';
@@ -71,6 +110,22 @@ $('f').onsubmit=e=>{e.preventDefault();data.push({type:$('type').value,amt:+$('a
 $('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='money-backup-'+today+'.json';a.click()};
 $('load').onclick=()=>$('file').click();
 $('file').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d)||!d.every(x=>x.date&&typeof x.amt==='number'))throw 0;if(confirm('Replace current entries with this backup?')){data=d;store();draw()}}catch(_){alert('That is not a My Money backup file.')}e.target.value=''};
-fill();draw();
+function settings(){
+ document.documentElement.style.setProperty('--accent',cfg.accent);
+ $('accent').value=cfg.accent;$('cout').value=CATS.out.join(', ');$('cin').value=CATS.in.join(', ');
+ $('budgets').replaceChildren(...CATS.out.map(c=>{const l=el('label',c),i=el('input','');i.type='number';i.inputMode='decimal';i.min=0;i.value=cfg.budget[c]||'';i.dataset.c=c;l.append(i);return l}));
+}
+$('apply').onclick=()=>{
+ const list=id=>[...new Set($(id).value.split(',').map(t=>t.trim()).filter(Boolean))];
+ for(const [k,id] of [['out','cout'],['in','cin']])if(list(id).length)CATS[k]=list(id);
+ const budget={};$('budgets').querySelectorAll('input').forEach(i=>{if(+i.value>0&&CATS.out.includes(i.dataset.c))budget[i.dataset.c]=+i.value});
+ cfg={accent:$('accent').value,budget,cats:CATS};
+ try{localStorage.setItem('moneycfg',JSON.stringify(cfg))}catch(e){alert('Could not save settings.')}
+ settings();fill();draw();alert('Settings saved.')};
+function page(){const p=['summary','settings'].includes(location.hash.slice(1))?location.hash.slice(1):'home';
+ document.querySelectorAll('[data-p]').forEach(e=>e.hidden=e.dataset.p!==p);
+ document.querySelectorAll('nav a').forEach(a=>a.className=a.hash==='#'+p?'on':'');scrollTo(0,0)}
+onhashchange=page;
+settings();page();fill();draw();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
