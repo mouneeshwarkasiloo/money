@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="My Money">
+<title>My Money</title>
+<style>
+:root{--bg:#eef3f1;--card:#fff;--ink:#12302b;--mute:#566d68;--line:#cfdcd8;--in:#137a4b;--out:#b3362c;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1d1a;--card:#182a26;--ink:#e6f0ed;--mute:#9db5af;--line:#2e4640;--in:#58d39a;--out:#ff8b7f;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif;padding:calc(16px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom))}
+main{max-width:520px;margin:auto}
+#bal{font-size:2.6rem;font-weight:700;margin:4px 0}
+.row{display:flex;gap:8px;justify-content:space-between;align-items:center}
+input,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:11px;width:100%;min-width:0}
+form{display:grid;gap:8px;margin:18px 0}
+button{cursor:pointer}
+.main{background:var(--ink);color:var(--bg);font-weight:600}
+ul{list-style:none;padding:0}
+li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+li span{flex:1}small{display:block;color:var(--mute)}li button{width:auto;padding:6px 10px}
+.in{color:var(--in)}.out{color:var(--out)}
+.bar{height:6px;background:var(--out);border-radius:3px;margin:2px 0 10px}
+</style></head><body><main>
+<label>Month <input type="month" id="month"></label>
+<p id="bal"></p>
+<div class="row"><span class="in" id="inc"></span><span class="out" id="exp"></span></div>
+<form id="f">
+<select id="type"><option value="out">Expense</option><option value="in">Income</option></select>
+<input id="amt" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="Amount (₹)" required>
+<select id="cat"></select>
+<input id="note" placeholder="Note (optional)">
+<input id="date" type="date" required>
+<button class="main">Add entry</button>
+</form>
+<h3>Spending by category</h3><div id="cats"></div>
+<h3>Entries</h3><ul id="list"></ul>
+<div class="row"><button id="save">Save backup</button><button id="load">Restore backup</button></div>
+<input type="file" id="file" accept=".json" hidden>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const CATS={out:['Food','Travel','Rent','Bills','Shopping','Health','Loan / EMI','Other'],in:['Salary','Freelance','Borrowed','Other']};
+let data=[];
+try{data=JSON.parse(localStorage.getItem('money')||'[]')}catch(e){alert('Could not read saved entries.')}
+const today=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+$('date').value=today;$('month').value=today.slice(0,7);
+const rs=n=>'₹'+n.toLocaleString('en-IN',{maximumFractionDigits:2});
+function store(){try{localStorage.setItem('money',JSON.stringify(data))}catch(e){alert('Could not save on this device.')}}
+function fill(){$('cat').replaceChildren(...CATS[$('type').value].map(c=>new Option(c)))}
+function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
+function draw(){
+ const rows=data.filter(x=>x.date.startsWith($('month').value)).sort((a,b)=>b.date.localeCompare(a.date));
+ const sum=t=>rows.filter(x=>x.type===t).reduce((s,x)=>s+x.amt,0);
+ $('bal').textContent=rs(sum('in')-sum('out'));
+ $('inc').textContent='Income '+rs(sum('in'));$('exp').textContent='Spent '+rs(sum('out'));
+ const by={};rows.filter(x=>x.type==='out').forEach(x=>by[x.cat]=(by[x.cat]||0)+x.amt);
+ $('cats').replaceChildren(...Object.entries(by).sort((a,b)=>b[1]-a[1]).flatMap(([c,v])=>{const b=el('div','','bar');b.style.width=v/sum('out')*100+'%';return[el('div',c+': '+rs(v)),b]}));
+ $('list').replaceChildren(...rows.map(x=>{
+  const li=el('li',''),s=el('span',x.cat+(x.note?', '+x.note:''));s.append(el('small',x.date));
+  const d=el('button','✕');d.ariaLabel='Delete entry';
+  d.onclick=()=>{if(confirm('Delete this entry?')){data=data.filter(y=>y!==x);store();draw()}};
+  li.append(s,el('b',(x.type==='in'?'+':'−')+rs(x.amt),x.type),d);return li}));
+ if(!rows.length)$('list').append(el('li','No entries this month. Add your first one above.'));
+}
+$('type').onchange=fill;$('month').onchange=draw;
+$('f').onsubmit=e=>{e.preventDefault();data.push({type:$('type').value,amt:+$('amt').value,cat:$('cat').value,note:$('note').value.trim(),date:$('date').value});store();$('month').value=$('date').value.slice(0,7);$('amt').value=$('note').value='';draw()};
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='money-backup-'+today+'.json';a.click()};
+$('load').onclick=()=>$('file').click();
+$('file').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d)||!d.every(x=>x.date&&typeof x.amt==='number'))throw 0;if(confirm('Replace current entries with this backup?')){data=d;store();draw()}}catch(_){alert('That is not a My Money backup file.')}e.target.value=''};
+fill();draw();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
